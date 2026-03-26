@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>深问 · 觉察自己</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap');
+
+/* ══ CSS VARIABLES ══ */
+:root {
+  --ink:#09080a; --parchment:#f0ebe0; --gold:#c8a45a; --gold-dim:#8a6e38;
+  --gold-glow:rgba(200,164,90,0.28); --ember:#c8604a; --teal:#5aada8;
+  --sage:#7a9e7e; --card:#131018; --border:rgba(200,164,90,0.18);
+  --serif:'Noto Serif SC','Cormorant Garamond',serif;
+  --step-h:clamp(2px,0.4vw,4px);
+}
+.light{
+  --ink:#f2ede0; --parchment:#1a1510; --gold:#7a5a10; --gold-dim:#9a7020;
+  --gold-glow:rgba(122,90,16,0.2); --ember:#b04030; --card:#e8e0cc; --border:rgba(122,90,16,0.2);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;min-height:100%;background:var(--ink);font-family:var(--serif);color:var(--parchment);overflow-x:hidden;transition:background .4s,color .4s}
+
+/* GRAIN */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.3;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E")}
+
+/* ══ PARTICLES ══ */
+#ptc{position:fixed;inset:0;pointer-events:none;z-index:1}
+
+/* ══ TOP NAV ══ */
+#nav{position:fixed;top:0;left:0;right:0;height:52px;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:0 18px;
+  background:linear-gradient(to bottom,rgba(9,8,10,.92),transparent);transition:background .4s}
+.light #nav{background:linear-gradient(to bottom,rgba(242,237,224,.92),transparent)}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:.5em;color:var(--gold-dim);text-transform:uppercase;cursor:pointer}
+.nav-r{display:flex;gap:7px;align-items:center}
+.nb{width:34px;height:34px;border:1px solid var(--border);background:transparent;color:var(--gold-dim);font-size:15px;
+  cursor:pointer;border-radius:3px;display:flex;align-items:center;justify-content:center;transition:all .2s;position:relative}
+.nb:hover{border-color:var(--gold);color:var(--gold);background:rgba(200,164,90,.06)}
+.nb.on{border-color:var(--gold);color:var(--gold);background:rgba(200,164,90,.1)}
+.nb-badge{position:absolute;top:-4px;right:-4px;width:14px;height:14px;background:var(--ember);border-radius:50%;
+  font-size:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-family:sans-serif}
+
+/* ══ PROGRESS LINE ══ */
+#pbar{position:fixed;top:0;left:0;right:0;height:2px;z-index:600}
+#pfill{height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold));width:5%;
+  transition:width .7s cubic-bezier(.4,0,.2,1);box-shadow:0 0 10px var(--gold-glow)}
+
+/* ══ STEP DOTS ══ */
+.dots{display:flex;gap:8px;justify-content:center;margin-bottom:26px}
+.dot{width:5px;height:5px;border-radius:50%;background:rgba(240,235,224,.12);transition:all .5s}
+.dot.cur{background:var(--gold);box-shadow:0 0 7px var(--gold-glow);width:18px;border-radius:3px}
+.dot.done{background:var(--gold-dim)}
+
+/* ══ MAIN ══ */
+#app{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:72px 18px 60px;position:relative;z-index:2}
+
+/* HEADER */
+.hdr{text-align:center;margin-bottom:44px;animation:fadeD 1.1s ease both}
+.hdr-logo{font-family:'Cormorant Garamond',serif;font-size:clamp(12px,2vw,15px);letter-spacing:.55em;color:var(--gold-dim);text-transform:uppercase}
+.hdr-sub{font-size:11px;letter-spacing:.3em;color:var(--parchment);opacity:.22;margin-top:3px}
+.hdr-line{width:1px;height:28px;background:linear-gradient(to bottom,transparent,var(--gold-dim),transparent);margin:10px auto 0}
+
+/* ══ CARD WRAP ══ */
+.cw{width:min(700px,100%);position:relative}
+
+/* MAIN CARD */
+.qcard{background:var(--card);border:1px solid var(--border);border-radius:5px;
+  padding:clamp(26px,5vw,52px);position:relative;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(200,164,90,.04),0 28px 72px rgba(0,0,0,.65),inset 0 1px 0 rgba(200,164,90,.09)}
+.qcard::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold-dim),transparent)}
+.qcard::after{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 30% 0%,rgba(200,164,90,.035) 0%,transparent 55%);pointer-events:none}
+
+/* day badge */
+.dbadge{font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:.42em;color:var(--gold-dim);
+  text-transform:uppercase;margin-bottom:22px;display:flex;align-items:center;gap:10px}
+.dbadge::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(200,164,90,.3),transparent)}
+
+/* tags */
+.tags{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px}
+.tag{font-size:10px;letter-spacing:.22em;padding:2px 9px;border:1px solid var(--border);border-radius:2px;color:var(--gold-dim);text-transform:uppercase}
+
+/* question */
+.qtxt{font-size:clamp(18px,3.5vw,26px);font-weight:300;line-height:1.8;color:var(--parchment);
+  letter-spacing:.055em;margin-bottom:26px;font-family:'Noto Serif SC',serif}
+.qtxt em{font-style:normal;color:var(--gold);border-bottom:1px solid rgba(200,164,90,.38);padding-bottom:1px}
+
+/* guide */
+.guide{font-size:12.5px;color:var(--parchment);opacity:.38;letter-spacing:.16em;line-height:1.85;
+  margin-bottom:32px;font-style:italic;transition:all .5s}
+.guide.pulse{animation:gPulse 2.2s infinite}
+
+/* timer */
+.timer-row{display:flex;align-items:center;gap:12px;margin-bottom:30px}
+.timer-num{font-size:11px;letter-spacing:.3em;color:var(--parchment);opacity:.28;min-width:28px;
+  text-align:right;font-family:'Cormorant Garamond',serif}
+.timer-track{flex:1;height:1px;background:rgba(240,235,224,.08);position:relative;overflow:hidden}
+.timer-bar{position:absolute;left:0;top:0;height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold));
+  width:0%;transition:width .1s linear;box-shadow:0 0 7px var(--gold-glow)}
+.timer-hint{font-size:10px;letter-spacing:.22em;color:var(--parchment);opacity:.2}
+
+/* ══ LAYERS ══ */
+.layers{display:flex;flex-direction:column;gap:13px}
+.layer{border:1px solid var(--border);border-radius:3px;overflow:hidden;transition:border-color .3s,opacity .5s}
+.layer:hover{border-color:rgba(200,164,90,.35)}
+.layer-hdr{font-size:10px;letter-spacing:.42em;color:var(--gold-dim);text-transform:uppercase;
+  padding:10px 17px 8px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.layer-icon{font-size:13px;opacity:.55}
+
+/* scratch wrap */
+.swrap{position:relative;min-height:82px}
+.scnt{padding:17px 20px 19px}
+
+/* quote */
+.ql-txt{font-family:'Cormorant Garamond',serif;font-size:clamp(14px,2.4vw,18px);font-style:italic;
+  line-height:1.78;color:var(--parchment);opacity:.92;margin-bottom:9px;letter-spacing:.03em}
+.ql-author{font-size:11px;letter-spacing:.4em;color:var(--gold-dim);text-transform:uppercase;text-align:right}
+
+/* awareness */
+.aw-intro{font-size:12px;letter-spacing:.18em;color:var(--gold-dim);margin-bottom:13px;font-style:italic}
+.aw-list{display:flex;flex-direction:column;gap:10px}
+.aw-item{font-size:clamp(13px,1.9vw,15px);line-height:1.85;color:var(--parchment);opacity:.8;
+  letter-spacing:.06em;padding-left:16px;border-left:2px solid rgba(200,164,90,.3)}
+
+/* acceptance */
+.acc-txt{font-size:clamp(13px,1.9vw,15px);line-height:2;color:var(--parchment);opacity:.78;
+  letter-spacing:.06em;font-weight:300}
+.acc-txt strong{color:var(--teal);font-weight:400}
+
+/* micro-action */
+.act-wrap{background:rgba(90,173,168,.06);border:1px solid rgba(90,173,168,.2);border-radius:3px;padding:16px 18px}
+.act-label{font-size:10px;letter-spacing:.4em;color:var(--teal);text-transform:uppercase;margin-bottom:9px;opacity:.8}
+.act-txt{font-size:clamp(13px,2vw,15px);line-height:1.85;color:var(--parchment);opacity:.85;letter-spacing:.06em}
+.act-txt em{font-style:normal;color:var(--teal)}
+
+/* lock overlay */
+.lock{position:absolute;inset:0;background:linear-gradient(135deg,#17120a,#100e0a);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  transition:opacity .65s,transform .65s;z-index:5;border-radius:0 0 2px 2px}
+.light .lock{background:linear-gradient(135deg,#ddd4bc,#ccc4ac)}
+.lock.gone{opacity:0;transform:scale(1.03);pointer-events:none}
+.lock-ico{font-size:18px}.lock-lbl{font-size:11px;letter-spacing:.28em;color:var(--parchment);opacity:.32}
+.lock-hint{font-size:9px;letter-spacing:.2em;color:var(--parchment);opacity:.16}
+.scrv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:20px;color:var(--gold);opacity:0;transition:opacity .5s;pointer-events:none;letter-spacing:.3em}
+.swrap.done .scrv{opacity:.45}
+.sprg{position:absolute;bottom:5px;right:8px;font-size:9px;letter-spacing:.18em;
+  color:var(--parchment);opacity:.18;z-index:4;pointer-events:none}
+.scratch-canvas{position:absolute;inset:0;cursor:crosshair;touch-action:none}
+
+/* ══ FEEDBACK SECTION ══ */
+.fb-sec{margin-top:36px;animation:fadeU .7s ease both}
+.fb-q{font-size:12.5px;letter-spacing:.22em;color:var(--parchment);opacity:.45;margin-bottom:18px;text-align:center}
+.fb-opts{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.fb-btn{padding:9px 20px;border:1px solid var(--border);background:transparent;color:var(--parchment);opacity:.65;
+  font-family:var(--serif);font-size:12px;letter-spacing:.14em;cursor:pointer;border-radius:2px;transition:all .28s}
+.fb-btn:hover{border-color:var(--gold);color:var(--gold);opacity:1;background:rgba(200,164,90,.05)}
+.fb-btn.sel{border-color:var(--gold);background:rgba(200,164,90,.1);color:var(--gold);opacity:1}
+.fb-resp{margin-top:26px;padding:18px 22px;border-left:2px solid var(--gold-dim);display:none;animation:fadeU .55s ease both}
+.fb-resp.show{display:block}
+.fb-resp-txt{font-size:13px;line-height:1.95;color:var(--parchment);opacity:.6;letter-spacing:.08em;font-style:italic}
+.fb-resp-txt em{font-style:normal;color:var(--gold)}
+
+/* ══ HEATMAP ══ */
+.hm-sec{margin-top:18px;padding:16px 20px;border:1px solid var(--border);border-radius:3px;
+  background:rgba(200,164,90,.025);display:none}
+.hm-sec.show{display:block}
+.hm-title{font-size:10px;letter-spacing:.38em;color:var(--gold-dim);text-transform:uppercase;margin-bottom:13px;
+  display:flex;align-items:center;gap:9px}
+.hm-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.hm-bars{display:flex;gap:4px;align-items:flex-end;height:42px}
+.hm-bw{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.hm-b{width:100%;border-radius:1px 1px 0 0;min-height:3px;transition:height .9s cubic-bezier(.4,0,.2,1)}
+.hm-b.b0{background:rgba(240,235,224,.15)}.hm-b.b1{background:rgba(200,164,90,.45)}
+.hm-b.b2{background:var(--teal)}.hm-b.b3{background:var(--ember)}
+.hm-b.hi{box-shadow:0 0 7px var(--gold-glow)}
+.hm-pct{font-size:9px;color:var(--gold-dim);font-family:'Cormorant Garamond',serif}
+.hm-lbl{font-size:8.5px;letter-spacing:.1em;color:var(--parchment);opacity:.28;text-align:center;line-height:1.3}
+
+/* ══ ACTION ROW ══ */
+.act-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.abtn{padding:10px 26px;border:1px solid var(--border);background:transparent;color:var(--parchment);opacity:.75;
+  font-family:var(--serif);font-size:12px;letter-spacing:.28em;cursor:pointer;border-radius:2px;
+  transition:all .28s;text-transform:uppercase;position:relative;overflow:hidden}
+.abtn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(200,164,90,.07),transparent);
+  opacity:0;transition:opacity .28s}
+.abtn:hover::before{opacity:1}
+.abtn:hover{border-color:var(--gold);color:var(--gold);opacity:1}
+.abtn.pri{border-color:var(--gold-dim);background:rgba(200,164,90,.07);opacity:1}
+
+/* ══ STATS ══ */
+.stats{display:flex;gap:24px;justify-content:center;margin-top:42px;padding-top:26px;
+  border-top:1px solid rgba(200,164,90,.07)}
+.stat{text-align:center}
+.stat-n{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--gold-dim);display:block;line-height:1}
+.stat-l{font-size:9.5px;letter-spacing:.28em;color:var(--parchment);opacity:.18;margin-top:3px}
+
+/* ══ USER TYPE BADGE ══ */
+.utype{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border:1px solid var(--border);
+  border-radius:10px;font-size:10px;letter-spacing:.2em;color:var(--gold-dim);margin-bottom:14px}
+.utype-dot{width:6px;height:6px;border-radius:50%;background:var(--gold-dim)}
+
+/* ══ STREAK ══ */
+.streak-bar{display:flex;gap:5px;justify-content:center;margin-top:14px}
+.streak-day{width:26px;height:26px;border-radius:3px;border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:8px;letter-spacing:.1em;
+  color:var(--parchment);opacity:.25;transition:all .4s;font-family:'Cormorant Garamond',serif}
+.streak-day.done{border-color:var(--gold-dim);background:rgba(200,164,90,.12);opacity:.9;color:var(--gold-dim)}
+.streak-day.today{border-color:var(--gold);background:rgba(200,164,90,.2);opacity:1;color:var(--gold);
+  box-shadow:0 0 8px var(--gold-glow)}
+
+/* ══ MUSIC PANEL ══ */
+.music-bar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:300;
+  display:flex;align-items:center;gap:8px;padding:9px 16px;
+  background:rgba(19,16,24,.88);border:1px solid var(--border);border-radius:20px;
+  backdrop-filter:blur(12px);transition:all .3s}
+.light .music-bar{background:rgba(232,224,204,.9)}
+.music-bar.hidden-bar{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(8px)}
+.music-ico{font-size:14px;opacity:.7}
+.music-name{font-size:10px;letter-spacing:.28em;color:var(--gold-dim);min-width:60px}
+.music-btns{display:flex;gap:5px}
+.mb{width:26px;height:26px;border:none;background:transparent;color:var(--gold-dim);font-size:13px;
+  cursor:pointer;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.mb:hover{color:var(--gold);background:rgba(200,164,90,.1)}
+.music-progress{width:60px;height:1px;background:rgba(200,164,90,.15);position:relative}
+.music-prg-fill{height:100%;background:var(--gold-dim);position:absolute;left:0;top:0;transition:width .5s linear}
+
+/* ══ PANELS (share/journal/challenge) ══ */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:800;
+  display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(10px)}
+.overlay.show{display:flex}
+.panel{width:min(580px,100%);max-height:88vh;background:var(--card);border:1px solid var(--border);
+  border-radius:5px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.light .panel{background:#e8e0cc}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.ph{padding:20px 26px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.ph-title{font-family:'Cormorant Garamond',serif;font-size:14px;letter-spacing:.42em;color:var(--gold-dim);text-transform:uppercase}
+.ph-close{background:none;border:none;color:var(--parchment);opacity:.28;font-size:17px;cursor:pointer;transition:opacity .2s}
+.ph-close:hover{opacity:.8}
+.pb{padding:22px 26px;overflow-y:auto;flex:1}
+.pb::-webkit-scrollbar{width:2px}.pb::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:1px}
+
+/* SHARE CARD PREVIEW */
+.share-preview{width:100%;aspect-ratio:9/16;max-height:340px;background:linear-gradient(160deg,#1a1208,#0d0c10);
+  border:1px solid rgba(200,164,90,.25);border-radius:4px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:28px 22px;position:relative;overflow:hidden;
+  margin-bottom:14px}
+.sp-top-line{position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#c8a45a,transparent)}
+.sp-site{font-size:9px;letter-spacing:.5em;color:#8a6e38;margin-bottom:24px;text-transform:uppercase}
+.sp-q{font-size:15px;font-weight:300;line-height:1.75;color:#f0ebe0;margin-bottom:22px;
+  font-family:'Noto Serif SC',serif}
+.sp-divider{width:30px;height:1px;background:#8a6e38;margin:0 auto 20px}
+.sp-quote{font-style:italic;font-family:'Cormorant Garamond',serif;font-size:13px;color:rgba(240,235,224,.72);
+  line-height:1.7;margin-bottom:8px}
+.sp-author{font-size:9px;letter-spacing:.4em;color:#8a6e38;text-transform:uppercase;margin-bottom:22px}
+.sp-heal{font-size:12px;color:rgba(90,173,168,.85);letter-spacing:.12em;line-height:1.65;margin-bottom:24px}
+.sp-url{font-size:8px;letter-spacing:.35em;color:rgba(240,235,224,.16)}
+.sp-deco{position:absolute;bottom:16px;right:16px;font-size:28px;opacity:.06}
+/* 1:1 variant */
+.share-preview.sq{aspect-ratio:1/1;max-height:none;height:280px}
+
+.share-opts{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.share-opt{padding:7px 14px;border:1px solid var(--border);background:transparent;color:var(--gold-dim);
+  font-family:var(--serif);font-size:10px;letter-spacing:.28em;cursor:pointer;border-radius:2px;
+  transition:all .2s;text-transform:uppercase}
+.share-opt:hover,.share-opt.sel{border-color:var(--gold);color:var(--gold);background:rgba(200,164,90,.07)}
+.share-row{display:flex;gap:8px}
+.share-btn{flex:1;padding:10px;border:1px solid var(--border);background:transparent;color:var(--gold);
+  font-family:var(--serif);font-size:11px;letter-spacing:.28em;cursor:pointer;border-radius:2px;transition:all .2s}
+.share-btn:hover{background:rgba(200,164,90,.1)}
+
+/* JOURNAL */
+.j-empty{text-align:center;padding:36px 0;font-size:12px;color:var(--parchment);opacity:.22;letter-spacing:.18em}
+.j-entry{padding:16px 0;border-bottom:1px solid var(--border)}
+.j-entry:last-of-type{border-bottom:none}
+.je-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.je-day{font-size:10px;letter-spacing:.4em;color:var(--gold-dim);text-transform:uppercase}
+.je-fb{font-size:9px;padding:2px 9px;border-radius:10px;letter-spacing:.18em;border:1px solid var(--border)}
+.je-fb.f0{color:rgba(240,235,224,.28)}.je-fb.f1{color:var(--gold-dim);border-color:var(--border)}
+.je-fb.f2{color:var(--teal);border-color:rgba(90,173,168,.3)}.je-fb.f3{color:var(--ember);border-color:rgba(200,96,74,.3)}
+.je-q{font-size:13.5px;font-weight:300;line-height:1.65;color:var(--parchment);opacity:.82;margin-bottom:6px}
+.je-quote{font-style:italic;font-size:11.5px;color:var(--parchment);opacity:.4;letter-spacing:.04em}
+.je-tags{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.je-tag{font-size:8.5px;letter-spacing:.18em;padding:1px 7px;border:1px solid var(--border);
+  border-radius:1px;color:var(--gold-dim);opacity:.65}
+.j-clear{display:block;margin:18px auto 0;padding:7px 18px;border:1px solid rgba(200,96,74,.28);
+  background:transparent;color:var(--ember);font-family:var(--serif);font-size:10px;letter-spacing:.28em;
+  cursor:pointer;border-radius:2px;transition:all .2s}
+.j-clear:hover{background:rgba(200,96,74,.07)}
+
+/* AI GEN */
+.ai-row{display:flex;justify-content:flex-end;margin-bottom:14px}
+.ai-btn{padding:6px 16px;border:1px solid var(--border);background:transparent;color:var(--gold-dim);
+  font-family:var(--serif);font-size:10px;letter-spacing:.28em;cursor:pointer;border-radius:2px;
+  transition:all .22s;display:flex;align-items:center;gap:6px}
+.ai-btn:hover{border-color:var(--gold);color:var(--gold);background:rgba(200,164,90,.05)}
+.ai-btn:disabled{opacity:.35;cursor:wait}
+.ai-badge{font-size:8.5px;background:rgba(200,164,90,.12);border:1px solid var(--border);
+  padding:1px 5px;border-radius:8px;letter-spacing:.18em}
+.spin{display:inline-block;animation:spinA 1s linear infinite}
+@keyframes spinA{to{transform:rotate(360deg)}}
+
+/* SKELETON */
+.skel{height:11px;border-radius:2px;margin-bottom:8px;
+  background:linear-gradient(90deg,rgba(200,164,90,.05) 25%,rgba(200,164,90,.1) 50%,rgba(200,164,90,.05) 75%);
+  background-size:200% 100%;animation:shimmer 1.4s infinite}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ══ RIPPLE ══ */
+.rip{position:absolute;border-radius:50%;border:1px solid rgba(200,164,90,.5);pointer-events:none;
+  animation:ripOut .75s ease-out forwards}
+@keyframes ripOut{
+  from{width:0;height:0;opacity:1;top:50%;left:50%;transform:translate(-50%,-50%)}
+  to{width:160px;height:160px;opacity:0;top:50%;left:50%;transform:translate(-50%,-50%)}}
+
+/* ══ ANIMATIONS ══ */
+@keyframes fadeD{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeU{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes gPulse{0%,100%{opacity:.38}50%{opacity:.8}}
+@keyframes flipN{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.cw{animation:fadeU 1s .25s ease both}
+.hidden{display:none!important}
+.footer{text-align:center;margin-top:48px;font-size:9.5px;letter-spacing:.32em;
+  color:var(--parchment);opacity:.1;text-transform:uppercase}
+
+/* ══ CHALLENGE ══ */
+.ch-info{font-size:12px;color:var(--parchment);opacity:.38;letter-spacing:.1em;line-height:1.75;margin-bottom:18px}
+.ch-url{background:rgba(200,164,90,.04);border:1px solid var(--border);border-radius:2px;
+  padding:12px 14px;font-size:11px;letter-spacing:.1em;color:var(--parchment);opacity:.55;
+  word-break:break-all;line-height:1.6;margin-bottom:11px;font-family:'Cormorant Garamond',serif}
+.ch-cmp{margin-top:14px;padding:14px;border:1px solid var(--border);border-radius:2px}
+.ch-cmp-title{font-size:10px;letter-spacing:.38em;color:var(--gold-dim);text-transform:uppercase;margin-bottom:11px}
+.ch-sides{display:flex;gap:14px}
+.ch-side{flex:1;text-align:center}
+.ch-side-lbl{font-size:8.5px;letter-spacing:.28em;color:var(--parchment);opacity:.28;text-transform:uppercase;margin-bottom:5px}
+.ch-val{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--gold-dim)}
+.ch-div{width:1px;background:var(--border)}
+
+/* ══ CHALLENGE INCOMING BANNER ══ */
+.ch-banner{background:rgba(200,164,90,.07);border:1px solid rgba(200,164,90,.22);border-radius:3px;
+  padding:12px 16px;margin-bottom:18px;display:flex;align-items:center;gap:10px;
+  font-size:12px;letter-spacing:.12em;color:var(--gold-dim)}
+
+/* ══ LAYER 3 (acceptance) extra style ══ */
+.acc-note{margin-top:12px;font-size:11px;color:var(--teal);opacity:.7;letter-spacing:.14em;
+  font-style:italic;border-top:1px solid rgba(90,173,168,.15);padding-top:10px}
+</style>
+</head>
+<body>
+
+<canvas id="ptc"></canvas>
+<div id="pbar"><div id="pfill"></div></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo" onclick="scrollTo(0,0)">深问 · SW</div>
+  <div class="nav-r">
+    <button class="nb" id="bSound" title="环境音效" onclick="toggleSound()">🔇</button>
+    <button class="nb" id="bTheme" title="明暗切换" onclick="toggleTheme()">☀️</button>
+    <button class="nb" id="bJournal" title="觉察记录" onclick="openPanel('journal')">📖</button>
+    <button class="nb" id="bChallenge" title="挑战好友" onclick="openPanel('challenge')">🔗</button>
+  </div>
+</nav>
+
+<!-- MUSIC BAR -->
+<div class="music-bar hidden-bar" id="musicBar">
+  <span class="music-ico">🎵</span>
+  <span class="music-name" id="musicName">雨声</span>
+  <div class="music-progress"><div class="music-prg-fill" id="musicPrgFill"></div></div>
+  <div class="music-btns">
+    <button class="mb" onclick="prevTrack()" title="上一首">‹</button>
+    <button class="mb" onclick="nextTrackManual()" title="下一首">›</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="app">
+  <header class="hdr">
+    <div class="hdr-logo">深 问 · Shen Wen</div>
+    <div class="hdr-sub">觉察自己 · 接纳自己 · 轻轻改变</div>
+    <div class="hdr-line"></div>
+  </header>
+
+  <div class="cw" id="cw">
+    <div class="dots" id="dots">
+      <div class="dot cur" id="d0"></div>
+      <div class="dot" id="d1"></div>
+      <div class="dot" id="d2"></div>
+      <div class="dot" id="d3"></div>
+      <div class="dot" id="d4"></div>
+      <div class="dot" id="d5"></div>
+    </div>
+
+    <div class="qcard" id="mainCard"><!-- rebuilt by JS --></div>
+
+    <div class="stats">
+      <div class="stat"><span class="stat-n" id="sTotal">0</span><div class="stat-l">今日觉察者</div></div>
+      <div class="stat"><span class="stat-n" id="sTouch">0%</span><div class="stat-l">感到触动</div></div>
+      <div class="stat"><span class="stat-n" id="sStreak">1</span><div class="stat-l">连续天数</div></div>
+    </div>
+
+    <!-- 7-day streak -->
+    <div class="streak-bar" id="streakBar"></div>
+  </div>
+
+  <footer class="footer">深问 · 不是修复你，而是看见你 · shenwen.app</footer>
+</div>
+
+<!-- ── JOURNAL PANEL ── -->
+<div class="overlay" id="journalPanel">
+  <div class="panel">
+    <div class="ph"><div class="ph-title">觉察记录</div><button class="ph-close" onclick="closePanel('journal')">✕</button></div>
+    <div class="pb" id="journalBody"></div>
+  </div>
+</div>
+
+<!-- ── CHALLENGE PANEL ── -->
+<div class="overlay" id="challengePanel">
+  <div class="panel">
+    <div class="ph"><div class="ph-title">好友挑战</div><button class="ph-close" onclick="closePanel('challenge')">✕</button></div>
+    <div class="pb">
+      <div class="ch-info">把这道题分享给朋友，看看你们的觉察是否相同。</div>
+      <div class="ch-url" id="chUrl">生成中…</div>
+      <div class="share-row" style="margin-bottom:16px"><button class="share-btn" onclick="copyChallengeUrl()">复制挑战链接</button></div>
+      <div class="ch-cmp hidden" id="chCmp">
+        <div class="ch-cmp-title">反馈比较</div>
+        <div class="ch-sides">
+          <div class="ch-side"><div class="ch-side-lbl">你</div><div class="ch-val" id="chMy">—</div></div>
+          <div class="ch-div"></div>
+          <div class="ch-side"><div class="ch-side-lbl">朋友</div><div class="ch-val" id="chFriend">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SHARE PANEL ── -->
+<div class="overlay" id="sharePanel">
+  <div class="panel">
+    <div class="ph"><div class="ph-title">生成分享卡片</div><button class="ph-close" onclick="closePanel('share')">✕</button></div>
+    <div class="pb">
+      <div class="share-opts" id="shareOpts">
+        <button class="share-opt sel" onclick="setShareStyle(this,'9x16')">9:16 竖版</button>
+        <button class="share-opt" onclick="setShareStyle(this,'1x1')">1:1 方形</button>
+      </div>
+      <div class="share-preview" id="sharePreview">
+        <div class="sp-top-line"></div>
+        <div class="sp-site">深问 · SHEN WEN</div>
+        <div class="sp-q" id="spQ"></div>
+        <div class="sp-divider"></div>
+        <div class="sp-quote" id="spQuote"></div>
+        <div class="sp-author" id="spAuthor"></div>
+        <div class="sp-heal" id="spHeal"></div>
+        <div class="sp-url">shenwen.app · 觉察自己</div>
+        <div class="sp-deco">✦</div>
+      </div>
+      <div class="share-row">
+        <button class="share-btn" onclick="copyShareText()">复制文字</button>
+        <button class="share-btn" onclick="downloadCard()">下载图片</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ════════════════════════════════════════════════════════
+//  DATA — 30 complete healing question sets
+// ════════════════════════════════════════════════════════
+const DATA = [
+// 0
+{question:"如果你现在的生活，是你五年前每一个选择的总和——\n你最想改变的，是哪一个<em>微小的瞬间</em>？",
+quote:{text:"人不能两次踏入同一条河流。然而更残忍的真相是——大多数人从未真正踏入过那条河。",author:"赫拉克利特（改编）"},
+awareness:["那个你想改变的瞬间，当时你是什么感受？","是什么让你当时做了那个选择——是恐惧、是疲惫、还是根本没意识到？","如果当时的你更爱自己一点，会做什么不同的事？"],
+acceptance:"那些我们所谓的'遗憾'，其实都是当时那个承受着一切的自己，在能力所及的范围内做出的最好选择。<strong>你不需要原谅过去——你只需要理解那时的你，已经尽力了。</strong>",
+action:"今天，找一件你「一直想做但一直拖延」的小事，不需要全做完——只需要开始三分钟。",
+acceptance_note:"不舒服是正常的。那说明你开始真正看见自己了。",
+tags:["选择","遗憾","自我理解"],
+shareHeal:"每一个选择，都是当时那个你能给出的最好答案。"},
+
+// 1
+{question:"你上一次<em>完全活在当下</em>，没有任何杂念，是什么时候？",
+quote:{text:"我们对过去感到遗憾，为未来感到焦虑，唯独忘记了：此刻，才是唯一真实存在的地方。",author:"叔本华"},
+awareness:["那个瞬间发生了什么？你在做什么，和谁在一起？","是什么让你能在那一刻放下所有？","你有多久没有主动为自己创造那样的时刻了？"],
+acceptance:"我们的大脑天生会漫游——这不是你的错，也不是你「不够努力活在当下」。<strong>焦虑和回忆，只是大脑在保护你。可以允许它们存在，同时也允许此刻存在。</strong>",
+action:"现在，放下手机60秒。闭上眼睛，感受你的呼吸，只是感受，不需要做任何事。",
+acceptance_note:"就算刚才没办法完全专注，那也没关系。",
+tags:["当下","焦虑","专注"],
+shareHeal:"此刻，就是你唯一真正拥有的地方。"},
+
+// 2
+{question:"你最害怕别人看穿的，是你的<em>软弱</em>，还是你并不如你表现的那样<em>坚强</em>？",
+quote:{text:"真正的勇气，不是没有恐惧，而是带着恐惧依然前行。所谓「坚强」，往往只是我们为别人戴上的面具。",author:"尼采（改编）"},
+awareness:["你最近一次「装作没事」是在什么时候？","那个时候你真实的感受是什么——是难过、委屈，还是恐惧？","在你生命中，有没有一个人，让你觉得可以不用装？"],
+acceptance:"我们从小被教导「要坚强」，所以把软弱藏得很深。但<strong>软弱不是缺陷，它是你真实存在的证明。</strong>那些你独自吞下的时刻，比任何坚强都更有力量。",
+action:"今天，对一个你信任的人说一句真话——哪怕只是「我最近有点累」。",
+acceptance_note:"不需要立刻摘下所有面具。一次说一句真话，已经足够了。",
+tags:["脆弱","真实","勇气"],
+shareHeal:"软弱不是你的弱点，它是你最真实的部分。"},
+
+// 3
+{question:"你所有的<em>努力</em>，有多少是为了向某个人证明什么？那个人是谁？",
+quote:{text:"我们用一生的时间，试图赢得一个人的认可——而那个人，往往早已不在了，或者根本不在乎。",author:"弗洛伊德（改编）"},
+awareness:["那个人的评价，为什么对你这么重要？","如果你明天确定永远得不到他的认可，你还会继续努力吗？为什么？","你有没有想过，你真正想证明的，其实是什么？"],
+acceptance:"被认可的渴望，是人类最原始的需求之一——这不是你的弱点，这是你是人的证明。<strong>但你的价值，从来都不需要由别人的眼光来决定。</strong>那个一直努力的你，值得被自己首先看见。",
+action:"写下一件你做过的、只有你自己知道有多不容易的事。不需要给任何人看。",
+acceptance_note:"允许自己想被认可。同时，也允许自己够好了。",
+tags:["认可","动机","自我价值"],
+shareHeal:"你的努力，不需要任何人来盖章。"},
+
+// 4
+{question:"你是否曾经做过一件事，让另一个人<em>彻底改变了方向</em>——不管好坏？",
+quote:{text:"道德不是关于我们做了什么，而是我们有没有认真想过，我们的选择会在另一个人的生命里留下什么。",author:"西蒙娜·德·波伏娃（改编）"},
+awareness:["那件事当时你是有意识的吗？还是后来才发现影响这么深？","你对那个人、那件事有没有说过「对不起」或「谢谢」？","如果你们今天能重新对话，你最想说的是什么？"],
+acceptance:"我们都曾在无意间成为别人故事里的一个转折点——这不代表你是坏人，也不代表那完全是你的责任。<strong>你能意识到影响的存在，本身就是一种觉察，也是一种成长。</strong>",
+action:"如果那个人还在你的生活里，今天给他发一条消息，哪怕只是「最近还好吗」。如果不在了，就在心里默默对他说一句话。",
+acceptance_note:"你改变了别人，同时你也被改变过。这就是人与人的连接。",
+tags:["关系","影响","道德"],
+shareHeal:"我们都曾在彼此的故事里，留下不可磨灭的一页。"},
+
+// 5
+{question:"你对自己说过最多的一句话，是鼓励，还是指责？",
+quote:{text:"你对自己说话的方式，比任何人对你说话的方式都更有力量——因为你是唯一一直在场的人。",author:"布琳·布朗（改编）"},
+awareness:["当你犯了一个错，你内心的第一句话是什么？","如果你的好朋友犯了同样的错，你会对他说什么？","为什么你愿意温柔地对待朋友，却不愿意温柔地对待自己？"],
+acceptance:"我们常常是自己最严苛的法官。那个内心的批评声音，通常不是你自己的——它是从某个地方学来的。<strong>你不需要消灭那个声音，但你可以开始选择不完全相信它。</strong>",
+action:"今天，当你注意到自己在内心批评自己的时候，试着在后面加一句：「但我已经尽力了。」",
+acceptance_note:"改变内心独白需要时间。今天觉察到了，就是很了不起的一步。",
+tags:["自我批评","自我慈悲","内心对话"],
+shareHeal:"你值得被自己温柔对待，就像你温柔对待别人一样。"},
+
+// 6
+{question:"你有多久没做过一件<em>完全为自己</em>、不需要解释给任何人听的事了？",
+quote:{text:"孤独并不是因为没有人陪伴，而是无法向任何人传递你最重要的事情。",author:"卡尔·荣格"},
+awareness:["那件你想做却一直没做的事，是什么？","是什么阻止了你？是内疚、是「不值得」，还是别人的眼光？","如果没有人会知道，你今晚最想做什么？"],
+acceptance:"我们活在太多「应该」里——应该有用、应该高效、应该对别人负责。但<strong>一个连自己都无法取悦的人，是很难真正照顾好别人的。</strong>为自己而活，不是自私，是必要的。",
+action:"今晚，安排30分钟只属于你的时间——不查手机、不回消息、只做一件你想做的事。",
+acceptance_note:"哪怕你只做了5分钟，也比0分钟更重要。",
+tags:["自我关爱","边界","自由"],
+shareHeal:"你有权利拥有只属于自己的时光。"},
+
+// 7
+{question:"你爱别人的方式，和你<em>希望被爱</em>的方式，是一样的吗？",
+quote:{text:"我们以为自己在给予爱，其实我们是在用自己的方式填满对方——而不是问对方需要什么。",author:"埃里希·弗洛姆（改编）"},
+awareness:["你在关系里最常做的表达爱的方式是什么？","你最渴望被别人怎么对待——被倾听、被拥抱、被夸奖、还是被陪伴？","你有没有把这个告诉过你最亲近的人？"],
+acceptance:"爱的方式没有对错——只有「我给的」是否等于「你需要的」。<strong>误解不是因为不爱，而是因为我们从没有学过如何用对方的语言说爱。</strong>这可以改变，但需要先开口。",
+action:"今天，问一个你爱的人：「我怎么做，会让你感觉被爱？」——然后认真听他的答案。",
+acceptance_note:"不需要立刻改变所有，先知道，就已经是很大的进步了。",
+tags:["爱","关系","沟通"],
+shareHeal:"爱需要学习对方的语言，而不是坚持说自己的。"},
+
+// 8
+{question:"如果有人能完全看见你的内心——你最希望他们看见什么，最害怕他们看见什么？",
+quote:{text:"被完全看见，是人类最深的渴望，也是人类最深的恐惧。",author:"布琳·布朗（改编）"},
+awareness:["那个「最害怕被看见的部分」，它从什么时候开始存在的？","你有没有曾经尝试过让人看见那一部分，结果是什么？","如果那个你害怕的部分被看见了，你觉得会发生什么？"],
+acceptance:"那个你藏得最深的部分，往往也是你最需要被接纳的部分。<strong>不是因为它丑陋，而是因为它太脆弱，你不敢冒险让它暴露在外。</strong>这种小心翼翼，是你在保护自己——这没有任何问题。",
+action:"今天，在日记里或手机备忘录里，写下那个你不敢让人看见的部分。只写给你自己看。",
+acceptance_note:"先让自己看见，再慢慢考虑是否让别人看见。",
+tags:["脆弱","自我暴露","亲密"],
+shareHeal:"你最怕被看见的部分，也许正是最值得被爱的部分。"},
+
+// 9
+{question:"你现在的生活，是你<em>真正想要的</em>，还是你已经<em>习惯接受</em>的？",
+quote:{text:"人的悲剧不在于得不到想要的，而在于不知道自己想要什么——然后把「习惯」当成了「热爱」。",author:"萧伯纳（改编）"},
+awareness:["五年前的你，期待现在的生活是什么样的？","现在的生活里，哪一部分让你感觉最有活力，哪一部分让你感觉最麻木？","如果可以不考虑任何外部条件，你最想改变什么？"],
+acceptance:"习惯是最温柔的监狱——它不折磨你，只是让你慢慢忘记自己曾经有过渴望。<strong>发现这件事本身，已经是一种突破。你没有麻木，你只是暂时遗忘了自己。</strong>",
+action:"今天，做一件五年前的你会为之兴奋的小事——哪怕只是听一首喜欢的老歌。",
+acceptance_note:"不需要立刻重建整个生活。一件小事，也是重新找到自己的开始。",
+tags:["生活方式","渴望","自我"],
+shareHeal:"习惯不是你的命运，它只是你暂时忘记了另一种可能。"},
+
+// 10
+{question:"你在一段关系里，是否曾经<em>放弃了自己</em>，只为了维持那段关系的稳定？",
+quote:{text:"失去自我去爱一个人，最终你会怨恨那个让你失去自我的人。",author:"弗里德里希·尼采（改编）"},
+awareness:["那次放弃自己，是自愿的，还是感觉别无选择？","那段关系中，有没有一刻你突然意识到「我已经变成一个不认识的人」？","那时候的你，最需要什么？"],
+acceptance:"在关系里委屈自己，很多时候不是因为软弱，而是因为太害怕失去，太想被接纳。<strong>那种恐惧是真实的，那种爱也是真实的。但你同样是真实的——你不需要消失才能被爱。</strong>",
+action:"今天，想一个在某段关系里你一直没说出口的感受，把它写下来。不需要发给任何人。",
+acceptance_note:"意识到曾经失去自己，是找回自己的第一步。",
+tags:["关系","自我消失","边界"],
+shareHeal:"你不需要消失，才能被一段关系接纳。"},
+
+// 11
+{question:"你最常对别人说「没事」，但内心最渴望被看见的，是什么？",
+quote:{text:"我们总是把最糟糕的情绪留给最亲近的人，然后告诉世界「一切都好」。",author:"约翰·鲍尔比（改编）"},
+awareness:["最近一次你说「没事」，但其实不没事，是什么时候？","当时你希望对方做什么，但他没有做？","如果你能重来，你会说什么？"],
+acceptance:"说「没事」，是一种保护——保护自己不受再次受伤的风险，也保护关系不被「麻烦」打扰。<strong>但这份保护，有时也把你和真正的连接隔开了。</strong>你的感受值得被说出来，即使它很难说。",
+action:"今天，找一件你一直说「没事」但其实有点在意的事，试着对自己承认：「这件事，我其实不那么没事。」",
+acceptance_note:"先对自己诚实，不需要立刻对别人说。",
+tags:["情绪压抑","表达","亲密关系"],
+shareHeal:"你的感受值得被认真对待，不只是被轻描淡写地说一句「没事」。"},
+
+// 12
+{question:"如果明天的你，完全不在乎别人的眼光，你会做什么不一样的事？",
+quote:{text:"在意别人的评价，是对自己最奢侈的浪费。",author:"奥斯卡·王尔德（改编）"},
+awareness:["那件「不在乎眼光后」你会做的事，你有多久没做了？","是谁的眼光让你最在意？那个人真的在看你吗？","如果那件事被人批评，最坏的结果会是什么？"],
+acceptance:"在意别人的评价，本质上是想被接纳、想被认可——这是人类最基本的社会需求。<strong>你不需要彻底不在乎——但你可以开始区分：哪些评价值得听，哪些只是噪音。</strong>",
+action:"今天，做一件你平时因为「别人可能觉得奇怪」而一直没做的小事。哪怕只是在街上哼一首歌。",
+acceptance_note:"不在乎眼光不是目标，找到自己的声音才是。",
+tags:["他人评价","自我表达","勇气"],
+shareHeal:"你生命里最精彩的版本，可能正在等你不再在意别人的眼光。"},
+
+// 13
+{question:"你有没有一段<em>说不出口的伤</em>，至今还压在心里最深处？",
+quote:{text:"未被表达的情绪永远不会死亡——它们只是被活埋，然后在日后以更丑陋的方式重新出现。",author:"西格蒙德·弗洛伊德"},
+awareness:["那段伤，是什么时候发生的？当时你多大？","当时有没有人知道你受伤了？有没有人帮助你？","你现在怎么看待当时的自己？"],
+acceptance:"有些伤，我们从来没有机会说出口——因为当时没有安全的地方，没有可以听的人，或者我们根本不知道可以开口。<strong>那些伤，并不代表你脆弱。它们代表你经历过，并且撑过来了。</strong>",
+action:"今天，给那段经历里的自己写一句话——一句你当时最需要听到的话。",
+acceptance_note:"你不需要「想通」或「放下」。先让自己好好承认那段痛，就已经足够了。",
+tags:["创伤","疗愈","自我慈悲"],
+shareHeal:"你撑过来了。那不是理所当然的，那是你的力量。"},
+
+// 14
+{question:"你生命里，有没有一个人，曾经让你<em>重新相信自己</em>？",
+quote:{text:"人们会忘记你说的话，会忘记你做的事，但永远不会忘记你让他们感受到的感觉。",author:"马娅·安杰卢"},
+awareness:["那个人做了什么，让你重新相信自己？","你现在是否还与他们保持联系？你有没有告诉他们，他们对你的影响？","你有没有成为过别人生命里那样的人？"],
+acceptance:"我们都需要有人相信我们——尤其是在我们自己不相信自己的时候。<strong>那个曾经相信你的人，看见了你自己没有看见的部分。</strong>也许现在，是时候试着用他们的眼睛，重新看一次自己。",
+action:"今天，给那个曾经相信你的人发一条消息，告诉他们你还记得，告诉他们谢谢。",
+acceptance_note:"如果他们已经不在了，就在心里说一声谢谢。那份谢谢，同样有力量。",
+tags:["感恩","重要他人","自信"],
+shareHeal:"你生命里曾经有人相信你，那个你，一直都在。"},
+
+// 15
+{question:"你有没有因为太害怕失去一样东西，<em>反而亲手推开了它</em>？",
+quote:{text:"我们最害怕失去的，往往是我们用最糟糕的方式对待的。",author:"约翰·鲍尔比（改编）"},
+awareness:["那件事或那个人，你是怎么推开的？","当时你意识到了吗，还是事后才看清楚？","如果重来，你觉得自己会怎么做？"],
+acceptance:"用错误的方式保护你爱的东西，这不是因为你坏，而是因为你不知道还有别的方式——或者当时太害怕了，来不及思考。<strong>害怕失去，是爱的一部分。问题不在于你害怕，而在于那种害怕没有被好好接住。</strong>",
+action:"想一件你目前很害怕失去的事，今天花5分钟思考：你能为它做什么，而不是你在回避什么？",
+acceptance_note:"你不需要假装不在乎。你可以一边在乎，一边学着放轻一点。",
+tags:["恐惧失去","关系","自我破坏"],
+shareHeal:"害怕失去，是因为你真的珍视。那份爱，没有问题。"},
+
+// 16
+{question:"你觉得自己「不够好」的那部分，是真实存在的，还是<em>别人教给你的</em>？",
+quote:{text:"你用来批评自己的标准，几乎都是别人的，不是你自己的。",author:"卡尔·荣格（改编）"},
+awareness:["你觉得自己最不够好的那一面，是什么时候开始有这种感觉的？","第一次让你有「我不够好」这种感觉的，是谁说的，还是什么事发生的？","如果没有那个标准，你会怎么看待那一面的自己？"],
+acceptance:"「我不够好」这个声音，往往是我们在很小的时候，从周围的人那里接收到的信号——然后我们内化了它，误以为是真相。<strong>但别人的标准，不等于你的价值。那个「不够好」，从来都不是事实，它只是一个借来的评判。</strong>",
+action:"今天，写下一件你做得好但一直轻描淡写的事，然后在后面加一句：「这件事，我做到了。」",
+acceptance_note:"开始质疑那个声音，本身就是很大的勇气。",
+tags:["自我价值","内化批评","自我慈悲"],
+shareHeal:"「不够好」从来不是你的真相，那只是一个借来的声音。"},
+
+// 17
+{question:"你在生气的时候，最真实的感受是什么——是愤怒，还是<em>愤怒背后的某种痛</em>？",
+quote:{text:"愤怒只是悲伤的盔甲。",author:"约翰·格林"},
+awareness:["你最近一次真正生气，是因为什么？","如果把那个「愤怒」剥开，里面是什么感受——是委屈、是害怕、是失望？","那种感受，你有没有机会真正表达过？"],
+acceptance:"愤怒很多时候是一种保护——它出现在我们最痛、最脆弱的时候，帮我们撑起一道墙。<strong>你的愤怒不需要被压制或否定——它只是在告诉你，有什么地方需要被看见、被照顾。</strong>",
+action:"下次你注意到自己开始生气时，先问自己一个问题：「我现在最真实的感受，是什么？」",
+acceptance_note:"你不需要立刻解决愤怒。只是先认出它背后的感受，就已经是很大的进步。",
+tags:["愤怒","情绪觉察","内心需求"],
+shareHeal:"愤怒背后，往往是一颗渴望被理解的心。"},
+
+// 18
+{question:"你有没有想过，你一直在帮助别人，但<em>谁在帮助你</em>？",
+quote:{text:"照顾自己，不是自私——那是让你能够继续照顾别人的前提。",author:"奥德里·洛德（改编）"},
+awareness:["你上一次接受别人的帮助，是什么时候？那时你是什么感觉？","你拒绝帮助的理由是什么——是怕麻烦别人，还是怕被看见自己需要帮助？","你有没有一个人，可以在你最脆弱的时候去找他？"],
+acceptance:"很多善于照顾别人的人，最不擅长的事是接受被照顾。<strong>这不是因为你不需要，而是因为你太习惯了把自己放在最后。</strong>你也值得被支撑，不只是别人的支柱。",
+action:"今天，找一件你一直想让人帮你做但没开口的事，试着开口请一个你信任的人帮你。",
+acceptance_note:"接受帮助，不代表软弱。那代表你允许自己被爱。",
+tags:["照顾者疲惫","接受帮助","自我关爱"],
+shareHeal:"你也可以是被照顾的那个人。"},
+
+// 19
+{question:"你有没有曾经只是想被好好<em>听一听</em>，但最后却收到了一堆建议？",
+quote:{text:"倾听不是等待说话的机会——真正的倾听，是暂时忘记自己的存在。",author:"西蒙娜·薇依"},
+awareness:["那次你最想说的是什么？你有没有说完？","当对方给你建议时，你的感受是什么——是感激，是无奈，还是更孤独？","你自己在倾听别人的时候，是否也有这个习惯？"],
+acceptance:"我们太习惯「解决问题」了，以至于忘记有时候别人需要的不是答案，而是一个见证者。<strong>你渴望被真正听见，这是非常正常的人类需求——不是矫情，不是无理取闹。</strong>",
+action:"今天，找一个信任的人说：「我不需要建议，我只是想说说。」——然后说你真正想说的话。",
+acceptance_note:"如果找不到这样的人，就先写下来，说给自己听。",
+tags:["倾听","情感需求","表达"],
+shareHeal:"有时候你需要的不是答案，只是有人真正听见你。"},
+
+// 20
+{question:"你人生里，是否有一个<em>一直没说出口的对不起</em>或<em>谢谢</em>？",
+quote:{text:"那些没有说出口的话，会在我们心里住很久——有时候一辈子。",author:"加布里埃尔·加西亚·马尔克斯（改编）"},
+awareness:["那个「对不起」或「谢谢」，是对谁的？为什么一直没说？","如果你说了，你觉得会发生什么？","如果你永远没有机会说了，你会有什么感受？"],
+acceptance:"有些话，因为太重要，反而说不出口——因为害怕被拒绝、怕改变现状、怕打开一个自己不知道怎么面对的门。<strong>那份说不出口的话，不代表你不在乎——往往恰恰相反。</strong>",
+action:"今天，把那句话写下来——完整地写，就像你真的在对那个人说。不需要发出去，只需要写完。",
+acceptance_note:"写完之后，你可能会感觉轻了一点。那就够了。",
+tags:["未说出口","关系","情感表达"],
+shareHeal:"那些没说出口的话，值得被好好说完——哪怕只是说给自己听。"},
+
+// 21
+{question:"你觉得自己是一个<em>值得被爱</em>的人吗？",
+quote:{text:"你之所以孤独，不是因为没有人爱你，而是因为你不相信有人真的能够爱你。",author:"卡尔·荣格（改编）"},
+awareness:["当有人表达对你的爱或欣赏时，你的第一反应是什么？","你有没有曾经在接受别人的爱时，感觉「他们不了解真实的我」？","你认为「值得被爱」的条件是什么？你符合这个条件吗？"],
+acceptance:"「我不值得被爱」这个信念，往往来自非常早期的经历——在那段经历里，我们的存在没有被充分接纳。但那不是因为你真的不值得，<strong>而是那时候的人，没有能力给你你应得的爱。这是他们的局限，不是你的罪。</strong>",
+action:"今天，对着镜子，对自己说一句：「我值得被爱。」——哪怕你不完全相信。说一遍，感受一下。",
+acceptance_note:"不相信也没关系。继续说，总有一天，你会开始相信的。",
+tags:["自我价值","被爱","内心信念"],
+shareHeal:"你值得被爱，不是因为你足够好——而是因为你存在。"},
+
+// 22
+{question:"你上一次哭，是因为什么？那时候你<em>允许自己哭</em>了吗？",
+quote:{text:"眼泪是灵魂的语言——那些没有哭出来的悲伤，会以另一种方式出现。",author:"维克多·雨果（改编）"},
+awareness:["你记得那次哭的感觉吗？是释放，是压抑，还是之后你又迅速把情绪收起来了？","在你的生长环境里，哭被允许吗？还是曾经有人告诉你「哭没用」、「不要哭」？","你觉得哭是软弱，还是力量？"],
+acceptance:"哭是身体在处理超过它承受能力的情绪——那不是软弱，那是一个精密系统在正常工作。<strong>压住眼泪，需要耗费你大量的能量。</strong>允许自己哭，是一种对自己的善意。",
+action:"今天，找一个安全的时间和地点，让自己有机会哭一次——不需要理由，就是允许自己有情绪。",
+acceptance_note:"如果没有眼泪，也没关系。只是允许那个「想哭」的感觉存在，也是一种温柔。",
+tags:["情绪表达","哭泣","压抑"],
+shareHeal:"允许自己哭，是对自己最温柔的善意之一。"},
+
+// 23
+{question:"你有多少决定，是真正由你自己做的——而不是由<em>恐惧</em>做的？",
+quote:{text:"你做的每一个选择，要么是出于爱，要么是出于恐惧。没有第三种。",author:"尼尔·沃尔什（改编）"},
+awareness:["想一个你最近做的决定，驱动它的是「我想要」，还是「我害怕不这样做」？","你生命里，有没有某个方向，是你真正想去的，但因为恐惧一直没有迈步？","恐惧和谨慎之间，你觉得有什么区别？"],
+acceptance:"恐惧驱动的决定，不代表是错误的——有时候恐惧本身就是重要的信息。但<strong>当所有决定都由恐惧驱动时，你的人生就变成了一连串的「躲避」，而不是真正的选择。</strong>你有权利由爱来驱动自己，哪怕只是偶尔。",
+action:"想一件你一直因为恐惧而没有做的小事，今天只做「第一步」——哪怕那一步只有一厘米。",
+acceptance_note:"不需要战胜所有恐惧。只需要不让恐惧做所有的决定。",
+tags:["恐惧","决策","自主性"],
+shareHeal:"你有权利让爱来驱动你的选择，而不只是恐惧。"},
+
+// 24
+{question:"你最近一次<em>真正休息</em>，是什么时候？不是睡觉，是真正地放松下来。",
+quote:{text:"我们生活在一个让筋疲力尽变得光荣的文化里。但你的疲惫，不是你努力的勋章。",author:"布琳·布朗"},
+awareness:["你觉得你现在的状态，是「累了」还是「耗尽了」？它们有什么不同？","你上一次什么都不做、只是存在，是什么感觉？","当你「无所事事」的时候，你会有罪恶感吗？为什么？"],
+acceptance:"我们被教导，停下来就是懒惰，休息就是浪费。但身体的疲惫不会因为你忽视它而消失——它会以其他方式出现。<strong>休息不是奖励，它是你作为人类的基本权利。</strong>",
+action:"今天，给自己安排一个「完全没有生产力」的时间段——哪怕只有20分钟。什么都不做，就是发呆。",
+acceptance_note:"如果在休息里感到焦虑，不要批评自己——只是注意到这个焦虑，然后继续休息。",
+tags:["疲惫","休息","自我关爱"],
+shareHeal:"你值得休息——不是因为你赚到了它，而是因为你需要它。"},
+
+// 25
+{question:"你最深的孤独，是身边没有人，还是<em>身边有人却依然孤独</em>？",
+quote:{text:"最深的孤独，不是一个人独处——而是在人群中无法真正连接。",author:"卡尔·荣格（改编）"},
+awareness:["你有没有在很多人的包围中，感到彻底孤独的时候？那是什么感觉？","那种孤独，让你想做什么——逃离，还是更努力地融入？","你有没有一个能让你感到「被看见」的人或地方？"],
+acceptance:"在人群中的孤独，往往比独自一人更难受——因为你知道「连接」应该在那里，却感觉不到。<strong>这不是你出了问题，而是你渴望真实的连接——这是人类最深的需求之一。</strong>",
+action:"今天，找一个你觉得「有一点连接」的人或群体，做一件哪怕很小的互动——发一条消息，或者只是在心里想起他们。",
+acceptance_note:"孤独是真实的感受，不需要假装它不存在。",
+tags:["孤独","连接","归属感"],
+shareHeal:"渴望被真正连接，是你最人性的部分。"},
+
+// 26
+{question:"你愿意为别人付出无限，却<em>很难为自己做同样的事</em>——这是为什么？",
+quote:{text:"你如何对待自己，就是在教别人如何对待你。",author:"奥普拉·温弗瑞（改编）"},
+awareness:["你对别人慷慨的背后，有没有一部分是希望「如果我先给出去，也许会有人回给我」？","你有没有曾经在付出很多之后，感到疲惫和委屈，同时又不知道怎么开口？","你觉得，「对自己好」是自私吗？为什么？"],
+acceptance:"付出是美德——但如果付出是为了填补某种内心的缺失，或者是因为不知道怎么接受，那它也会变成一种消耗。<strong>你值得享受自己给别人的那种善意。</strong>",
+action:"今天，为自己做一件你平时只会为别人做的事——买一束花，做一顿好吃的，或者只是让自己睡一个好觉。",
+acceptance_note:"自我关爱不是放纵，那是维持你能量的必要补给。",
+tags:["自我牺牲","付出","自我价值"],
+shareHeal:"你值得得到你给别人的那种善意。"},
+
+// 27
+{question:"你上一次真正<em>为自己骄傲</em>，是因为什么？",
+quote:{text:"把自己的成就看得比别人的夸奖更真实，是自尊的开始。",author:"纳撒尼尔·布兰登（改编）"},
+awareness:["那件让你骄傲的事，是别人认可的，还是你自己知道它有多难的？","你习惯不是庆祝自己的成功——你的下一个目标，总是在还没完成之前就出现了吗？","如果你能为自己喝彩，你会喝彩什么？"],
+acceptance:"我们太容易把自己的努力当成理所当然，把别人的掌声当成真正有价值的那一刻。但<strong>你的成就不需要等别人确认——它们在你完成的那一刻就是真实的。</strong>",
+action:"今天，写下三件你近期完成的事——不管别人有没有注意到，在心里好好地为自己鼓一次掌。",
+acceptance_note:"骄傲不是傲慢。为自己骄傲，是对自己付出的尊重。",
+tags:["自我肯定","成就","骄傲"],
+shareHeal:"你完成的那些事，不需要等别人来说「做得好」。"},
+
+// 28
+{question:"如果「焦虑」是你身体里的一个朋友，它在<em>试图保护你</em>不受什么伤害？",
+quote:{text:"焦虑不是敌人——它是一个过度尽责的守卫，试图让你远离所有的危险。",author:"罗洛·梅（改编）"},
+awareness:["你最近感到焦虑，是关于什么的？","那个焦虑在「保护」你不受什么伤害？——是失败、是被评判、是失控，还是失去？","如果那种焦虑的担忧真的发生了，你真的无法应对吗？"],
+acceptance:"焦虑出现的时候，它是在说：「我想保护你，但我不知道用什么方式才是对的。」<strong>你不需要消灭焦虑——你只需要告诉它：谢谢你，但我可以处理这个。</strong>",
+action:"下次焦虑出现时，试着对它说一句话：「我知道你在保护我。但今天，我来处理。」",
+acceptance_note:"和焦虑建立关系，比压制它更有效——哪怕只是试一次。",
+tags:["焦虑","情绪管理","自我对话"],
+shareHeal:"焦虑不是你的弱点，那是一个过度努力的守护者。"},
+
+// 29
+{question:"你有没有想过，你以为的「我就是这样的人」，有多少是真的你，有多少是你<em>学会扮演的角色</em>？",
+quote:{text:"面具戴得太久，会和脸长在一起。",author:"卡尔·荣格"},
+awareness:["你在不同的场合，会扮演不同的角色吗？哪一个最累？","有没有哪个场合，你感觉可以最真实地做自己？那是什么感觉？","如果脱下所有角色，你觉得里面是什么？"],
+acceptance:"我们都在扮演角色——职场里的我、家庭里的我、朋友中的我。这不是欺骗，这是适应。<strong>但当角色扮演让你忘记了「没有角色的我是谁」，那才是值得停下来想一想的。</strong>",
+action:"今天，找一段只有你的时间，试着问自己：「现在，如果什么角色都不用扮演，我想做什么？」——然后，试着做那件事。",
+acceptance_note:"找回真实的自己不是一天的事。先发现自己在扮演，就是开始。",
+tags:["真实自我","角色","自我觉察"],
+shareHeal:"在所有你扮演的角色之下，有一个真实的你，一直在等你回来。"},
+];
+
+// ════════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════════
+let idx=0, stepDone=[false,false,false,false,false]; // layer1,2,3,action,feedback
+let lightMode=localStorage.getItem('sw_light')==='1';
+let soundOn=false, audioCtx=null;
+let totalAnswered=parseInt(localStorage.getItem('sw_total')||'1284');
+let totalTouch=parseInt(localStorage.getItem('sw_touch')||'0');
+let streak=parseInt(localStorage.getItem('sw_streak')||'1');
+let dayNum=parseInt(localStorage.getItem('sw_day')||'1');
+let heatmap=JSON.parse(localStorage.getItem('sw_heatmap')||'{}');
+let journal=JSON.parse(localStorage.getItem('sw_journal')||'[]');
+let usedToday=new Set(JSON.parse(localStorage.getItem('sw_used')||'[]'));
+let myFb=null;
+let currentTrack=parseInt(localStorage.getItem('sw_track')||'0');
+let shareStyle='9x16';
+let scratchNodes={}; // track active sound nodes
+
+// ════════════════════════════════════════════════════════
+//  SOUND SYSTEM — 8 ambient profiles
+// ════════════════════════════════════════════════════════
+const TRACKS=[
+  {name:'壁炉',ico:'🔥',type:'noise',freq:140,q:.5,gain:.15,oscF:0},
+  {name:'雨声',ico:'🌧',type:'noise',freq:3500,q:.2,gain:.13,oscF:0},
+  {name:'海浪',ico:'🌊',type:'noise',freq:520,q:.3,gain:.12,oscF:0},
+  {name:'深林',ico:'🌿',type:'noise',freq:700,q:.6,gain:.10,oscF:0},
+  {name:'冥想',ico:'🎵',type:'osc', freq:136,q:.8,gain:.06,oscF:136,oscT:'sine'},
+  {name:'钢琴',ico:'🎹',type:'osc', freq:220,q:1.2,gain:.05,oscF:220,oscT:'triangle'},
+  {name:'钟声',ico:'🔔',type:'osc', freq:369,q:1.8,gain:.04,oscF:369,oscT:'sine'},
+  {name:'山风',ico:'🏔',type:'noise',freq:600,q:.7,gain:.11,oscF:73},
+];
+
+let activeNodes=[];
+let trackTimer=null, trackElapsed=0, trackDuration=180; // 3 min
+
+function stopAllSound(){
+  activeNodes.forEach(n=>{
+    try{if(n.type==='gain'){n.node.gain.linearRampToValueAtTime(0,audioCtx.currentTime+.7)}
+        else{setTimeout(()=>{try{n.node.stop()}catch(e){}},800)}}catch(e){}});
+  activeNodes=[];
+}
+
+function buildNoise(color){
+  const len=audioCtx.sampleRate*4;
+  const buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
+  const d=buf.getChannelData(0);
+  let b0=0,b1=0,b2=0,b3=0;
+  for(let i=0;i<len;i++){
+    const w=Math.random()*2-1;
+    if(color<600){b0=.99*b0+w*.02;b1=.985*b1+w*.04;b2=.96*b2+w*.12;b3=.85*b3+w*.28;d[i]=(b0+b1+b2+b3+w*.5)*.1;}
+    else{b0=.99*b0+w*.01;d[i]=b0+w*.8;}
+  }
+  return buf;
+}
+
+function buildReverb(ms){
+  const len=Math.max(1,Math.floor(audioCtx.sampleRate*ms/1000));
+  const buf=audioCtx.createBuffer(2,len,audioCtx.sampleRate);
+  for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.8);}
+  const conv=audioCtx.createConvolver();conv.buffer=buf;return conv;
+}
+
+function playTrack(tIdx){
+  if(!audioCtx||!soundOn)return;
+  stopAllSound();
+  const t=TRACKS[tIdx%TRACKS.length];
+  document.getElementById('musicName').textContent=t.ico+' '+t.name;
+  const rev=buildReverb(1200);
+  const revG=audioCtx.createGain();revG.gain.value=.25;
+  const mG=audioCtx.createGain();mG.gain.value=0;
+  rev.connect(revG);revG.connect(audioCtx.destination);
+  mG.connect(audioCtx.destination);mG.connect(rev);
+  mG.gain.linearRampToValueAtTime(t.gain,audioCtx.currentTime+2);
+  activeNodes.push({type:'gain',node:mG});
+
+  if(t.type==='noise'||t.oscF===0){
+    const nb=buildNoise(t.freq);
+    const src=audioCtx.createBufferSource();src.buffer=nb;src.loop=true;
+    const lpf=audioCtx.createBiquadFilter();lpf.type='lowpass';lpf.frequency.value=t.freq;lpf.Q.value=t.q;
+    src.connect(lpf);lpf.connect(mG);src.start();
+    activeNodes.push({type:'src',node:src});
+  }
+  if(t.oscF){
+    const osc=audioCtx.createOscillator();osc.type=t.oscT||'sine';osc.frequency.value=t.oscF;
+    const lfo=audioCtx.createOscillator();lfo.frequency.value=.25;
+    const lG=audioCtx.createGain();lG.gain.value=t.oscF*.006;
+    lfo.connect(lG);lG.connect(osc.frequency);
+    const oG=audioCtx.createGain();oG.gain.value=0;
+    osc.connect(oG);oG.connect(rev);oG.connect(audioCtx.destination);
+    lfo.start();osc.start();
+    oG.gain.linearRampToValueAtTime(.035,audioCtx.currentTime+3);
+    activeNodes.push({type:'gain',node:oG});
+    activeNodes.push({type:'src',node:osc});activeNodes.push({type:'src',node:lfo});
+  }
+}
+
+function startTrackTimer(){
+  clearInterval(trackTimer);trackElapsed=0;
+  trackTimer=setInterval(()=>{
+    trackElapsed++;
+    const pct=(trackElapsed/trackDuration)*100;
+    const el=document.getElementById('musicPrgFill');
+    if(el)el.style.width=Math.min(pct,100)+'%';
+    if(trackElapsed>=trackDuration){currentTrack=(currentTrack+1)%TRACKS.length;playTrack(currentTrack);trackElapsed=0;}
+  },1000);
+}
+
+function toggleSound(){
+  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  soundOn=!soundOn;
+  const btn=document.getElementById('bSound'),bar=document.getElementById('musicBar');
+  if(soundOn){playTrack(currentTrack);startTrackTimer();btn.textContent='🔊';btn.classList.add('on');bar.classList.remove('hidden-bar');}
+  else{stopAllSound();clearInterval(trackTimer);btn.textContent='🔇';btn.classList.remove('on');bar.classList.add('hidden-bar');}
+}
+function nextTrackManual(){currentTrack=(currentTrack+1)%TRACKS.length;localStorage.setItem('sw_track',currentTrack);playTrack(currentTrack);trackElapsed=0;}
+function prevTrack(){currentTrack=(currentTrack-1+TRACKS.length)%TRACKS.length;localStorage.setItem('sw_track',currentTrack);playTrack(currentTrack);trackElapsed=0;}
+
+// ════════════════════════════════════════════════════════
+//  THEME
+// ════════════════════════════════════════════════════════
+function applyTheme(){
+  document.body.classList.toggle('light',lightMode);
+  document.getElementById('bTheme').textContent=lightMode?'🌙':'☀️';
+}
+function toggleTheme(){lightMode=!lightMode;localStorage.setItem('sw_light',lightMode?'1':'0');applyTheme();}
+
+// ════════════════════════════════════════════════════════
+//  NEXT UNUSED QUESTION (avoid repeats within session)
+// ════════════════════════════════════════════════════════
+function pickNextIdx(){
+  // Find idx not used today
+  const all=Array.from({length:DATA.length},(_,i)=>i);
+  const unused=all.filter(i=>!usedToday.has(i));
+  if(unused.length===0){usedToday.clear();localStorage.setItem('sw_used','[]');return Math.floor(Math.random()*DATA.length);}
+  return unused[Math.floor(Math.random()*unused.length)];
+}
+
+// ════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════
+function init(){
+  applyTheme();
+  checkChallenge();
+  idx=pickNextIdx();
+  usedToday.add(idx);localStorage.setItem('sw_used',JSON.stringify([...usedToday]));
+  buildCard(idx);
+  renderStreak();
+  updateStats();
+  initParticles();
+}
+
+function checkChallenge(){
+  const p=new URLSearchParams(location.search);
+  const qi=p.get('q'),fb=p.get('fb');
+  if(qi!==null){const i=parseInt(qi);if(i>=0&&i<DATA.length){idx=i;window._chFriend=fb||null;window._chFrom=true;}}
+}
+
+// ════════════════════════════════════════════════════════
+//  BUILD CARD — renders full card HTML fresh every question
+// ════════════════════════════════════════════════════════
+function buildCard(i){
+  stepDone=[false,false,false,false,false];myFb=null;
+  updateDots(0);updateProgress(5);
+  const d=DATA[i];
+  const card=document.getElementById('mainCard');
+  card.innerHTML=`
+    ${window._chFrom?`<div class="ch-banner">🔗 你的朋友邀请你回答同一道题${window._chFriend?`，他的反馈是「${fbLabel(window._chFriend)}」`:''}。</div>`:''}
+    <div class="dbadge" id="dbadge">Day ${dayNum}</div>
+    <div class="utype" id="utypeBadge" style="display:none"><div class="utype-dot"></div><span id="utypeName"></span></div>
+    <div class="tags">${d.tags.map(t=>'<span class="tag">'+t+'</span>').join('')}</div>
+    <div class="ai-row">
+      <button class="ai-btn" id="aiBtn" onclick="genAI()">
+        <span id="aiIco">✦</span><span>AI 生成新题</span><span class="ai-badge">Claude</span>
+      </button>
+    </div>
+    <div class="qtxt" id="qtxt">${d.question.replace(/\n/g,'<br>')}</div>
+    <div class="guide pulse" id="guide">请先在心里回答这个问题——<br>不要急着往下看，你现在的感受比任何答案都重要。</div>
+    <div class="timer-row" id="timerRow">
+      <div class="timer-num" id="tNum">10</div>
+      <div class="timer-track"><div class="timer-bar" id="tBar"></div></div>
+      <div class="timer-hint">秒后解锁</div>
+    </div>
+    <div class="layers" id="layers">
+      ${buildLayer(1,'第一层 · 智者之言','✦',`<div class="ql-txt">"${d.quote.text}"</div><div class="ql-author">— ${d.quote.author}</div>`,'🕯','划开解锁','or click')}
+      ${buildLayer(2,'第二层 · 觉察之问','◈',`<div class="aw-intro">现在，请认真想一想这几个问题：</div><div class="aw-list">${d.awareness.map(a=>'<div class="aw-item">'+a+'</div>').join('')}</div>`,'🌿','继续划开','第一层揭晓后解锁')}
+      ${buildLayer(3,'第三层 · 情绪接纳','❋',`<div class="acc-txt">${d.acceptance}</div><div class="acc-note">${d.acceptance_note}</div>`,'🫧','再划一次','第二层揭晓后解锁')}
+      <div class="layer" id="actLayer" style="opacity:0.4;pointer-events:none;">
+        <div class="layer-hdr"><span>微行动 · 现在就可以做</span><span class="layer-icon">◎</span></div>
+        <div class="scnt">
+          <div class="act-wrap">
+            <div class="act-label">今天，试着做这一件小事</div>
+            <div class="act-txt">${d.action}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="fb-sec hidden" id="fbSec">
+      <div class="fb-q">看完这些，你现在感受如何？</div>
+      <div class="fb-opts">
+        <button class="fb-btn" onclick="doFb(this,0)">我更理解自己了</button>
+        <button class="fb-btn" onclick="doFb(this,1)">我有一点触动</button>
+        <button class="fb-btn" onclick="doFb(this,2)">我有点不舒服</button>
+        <button class="fb-btn" onclick="doFb(this,3)">没什么感觉</button>
+      </div>
+      <div class="fb-resp" id="fbResp"><div class="fb-resp-txt" id="fbRespTxt"></div></div>
+      <div class="hm-sec" id="hmSec">
+        <div class="hm-title">今日所有觉察者的感受</div>
+        <div class="hm-bars" id="hmBars"></div>
+      </div>
+    </div>
+    <div class="act-row hidden" id="actRow">
+      <button class="abtn pri" onclick="next()">再来一题 →</button>
+      <button class="abtn" onclick="openPanel('share')">生成分享卡</button>
+      <button class="abtn" onclick="openPanel('challenge')">挑战好友</button>
+    </div>`;
+  // Update share panel
+  updateSharePanel(d);
+  // Start think timer
+  startTimer();
+  // Detect user type
+  detectUserType();
+}
+
+function buildLayer(n,title,icon,content,lockIco,lockLbl,lockHint){
+  const locked=n>1?'style="opacity:0.4;pointer-events:none;"':'';
+  return `<div class="layer" id="layer${n}" ${locked}>
+    <div class="layer-hdr"><span>${title}</span><span class="layer-icon">${icon}</span></div>
+    <div class="swrap" id="wrap${n}">
+      <div class="scnt">${content}</div>
+      <canvas class="scratch-canvas" id="cv${n}"></canvas>
+      <div class="lock" id="lk${n}">
+        <div class="lock-ico">${lockIco}</div>
+        <div class="lock-lbl">${lockLbl}</div>
+        <div class="lock-hint">${lockHint}</div>
+      </div>
+      <div class="scrv">${icon}</div>
+      <div class="sprg" id="pr${n}">0%</div>
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════
+//  THINK TIMER
+// ════════════════════════════════════════════════════════
+let timerIv=null;
+function startTimer(){
+  const row=document.getElementById('timerRow'),bar=document.getElementById('tBar'),num=document.getElementById('tNum');
+  if(!row)return;
+  row.style.display='flex';row.style.opacity='1';
+  let elapsed=0,secs=10;num.textContent=secs;bar.style.width='0%';
+  if(timerIv)clearInterval(timerIv);
+  timerIv=setInterval(()=>{
+    elapsed+=.1;bar.style.width=(elapsed/10*100)+'%';
+    const r=Math.ceil(10-elapsed);
+    if(r!==secs){secs=r;num.classList.remove('flipN');void num.offsetWidth;num.classList.add('flipN');num.textContent=secs;}
+    if(elapsed>=10){clearInterval(timerIv);row.style.transition='opacity .5s';row.style.opacity='0';
+      setTimeout(()=>{row.style.display='none';unlockFirst();},520);}
+  },100);
+}
+
+function unlockFirst(){
+  const g=document.getElementById('guide');
+  if(g){g.classList.remove('pulse');g.textContent='好了——用手指划开第一层，看看智者怎么说。';}
+  setTimeout(()=>{
+    initScratch(1);
+  },80);
+}
+
+// ════════════════════════════════════════════════════════
+//  SCRATCH CANVAS
+// ════════════════════════════════════════════════════════
+function initScratch(n){
+  const wrap=document.getElementById('wrap'+n),cv=document.getElementById('cv'+n);
+  const lk=document.getElementById('lk'+n),pr=document.getElementById('pr'+n);
+  if(!wrap||!cv)return;
+  const w=wrap.offsetWidth||620,h=wrap.offsetHeight||100;
+  cv.width=w;cv.height=h;
+  const ctx=cv.getContext('2d');
+  const g=ctx.createLinearGradient(0,0,w,h);
+  g.addColorStop(0,'#221a08');g.addColorStop(.4,'#3a2c0a');g.addColorStop(1,'#181206');
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='rgba(200,164,90,.07)';ctx.lineWidth=1;
+  for(let i=0;i<w;i+=10){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i-25,h);ctx.stroke();}
+  const icons=['✦  划开解锁  ✦','◈  继续探索  ◈','❋  第三层  ❋'];
+  ctx.fillStyle='rgba(200,164,90,.28)';ctx.font='13px Cormorant Garamond,serif';ctx.textAlign='center';
+  ctx.fillText(icons[n-1]||'划开',w/2,h/2-6);
+  ctx.font='9px serif';ctx.fillStyle='rgba(200,164,90,.13)';ctx.fillText('Scratch to Reveal',w/2,h/2+12);
+  ctx.globalCompositeOperation='destination-out';
+  let painting=false,done=false;
+  const pos=e=>{const r=cv.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left,y:t.clientY-r.top};};
+  const draw=e=>{if(!painting||done)return;const p=pos(e);ctx.beginPath();ctx.arc(p.x,p.y,32,0,Math.PI*2);ctx.fill();check();};
+  const check=()=>{
+    const d=ctx.getImageData(0,0,w,h).data;let c=0;
+    for(let i=3;i<d.length;i+=4)if(d[i]<128)c++;
+    const pct=Math.round(c/(w*h)*100);
+    if(pr)pr.textContent=pct+'%';
+    if(pct>50&&!done){done=true;revealLayer(n);}
+  };
+  cv.addEventListener('mousedown',e=>{painting=true;draw(e);});
+  cv.addEventListener('mousemove',draw);
+  cv.addEventListener('mouseup',()=>painting=false);
+  cv.addEventListener('mouseleave',()=>painting=false);
+  cv.addEventListener('touchstart',e=>{e.preventDefault();painting=true;draw(e);},{passive:false});
+  cv.addEventListener('touchmove',e=>{e.preventDefault();draw(e);},{passive:false});
+  cv.addEventListener('touchend',()=>painting=false);
+  if(lk)lk.addEventListener('click',()=>{if(!done){done=true;revealLayer(n);}});
+}
+
+function revealLayer(n){
+  const cv=document.getElementById('cv'+n),lk=document.getElementById('lk'+n),wrap=document.getElementById('wrap'+n);
+  if(!cv)return;
+  cv.style.transition='opacity .65s';cv.style.opacity='0';
+  if(lk)lk.classList.add('gone');
+  if(wrap){wrap.classList.add('done');const rip=document.createElement('div');rip.className='rip';wrap.appendChild(rip);setTimeout(()=>rip.remove(),800);}
+  stepDone[n-1]=true;
+  const g=document.getElementById('guide');
+  if(n===1){
+    updateDots(1);updateProgress(25);
+    if(g){g.classList.remove('pulse');g.textContent='读完智者的话，再试着刮开第二层——觉察自己。';}
+    setTimeout(()=>{const l2=document.getElementById('layer2');if(l2){l2.style.opacity='1';l2.style.pointerEvents='auto';setTimeout(()=>initScratch(2),80);}},500);
+  }else if(n===2){
+    updateDots(2);updateProgress(50);
+    if(g){g.classList.remove('pulse');g.textContent='这些问题，你想到了什么？继续往下，看看最后一层。';}
+    setTimeout(()=>{const l3=document.getElementById('layer3');if(l3){l3.style.opacity='1';l3.style.pointerEvents='auto';setTimeout(()=>initScratch(3),80);}},500);
+  }else if(n===3){
+    updateDots(3);updateProgress(72);
+    if(g){g.innerHTML='不需要立刻想清楚。<em style="font-style:normal;color:var(--gold)">先看见自己，已经足够了。</em>';}
+    setTimeout(()=>{
+      const al=document.getElementById('actLayer');if(al){al.style.opacity='1';al.style.pointerEvents='auto';}
+      setTimeout(()=>{const fb=document.getElementById('fbSec');if(fb)fb.classList.remove('hidden');updateDots(4);updateProgress(90);},600);
+    },500);
+  }
+}
+
+// ════════════════════════════════════════════════════════
+//  FEEDBACK
+// ════════════════════════════════════════════════════════
+const FB_TEXT=[
+  "你已经开始向内看了。这本身，就是觉察的开始。<em>慢慢来，你不需要一次看清所有。</em>",
+  "那一点触动，是你内心某个地方在说：「这里，和我有关。」—— <em>这就是改变的入口。</em>",
+  "不舒服是真实的感受——它说明这个问题触碰了某个你还没准备好面对的地方。<em>那没有关系，你不需要现在就面对它。</em>",
+  "没关系，不是每一个问题都适合每一个时刻的你。<em>也许只是今天还不是时候。</em>"
+];
+const FB_LABELS=['理解了自己','有触动','不舒服','没感觉'];
+function fbLabel(v){const m={none:FB_LABELS[3],some:FB_LABELS[1],totally:FB_LABELS[0]};return m[v]||v;}
+
+function doFb(btn,v){
+  if(myFb!==null)return;
+  myFb=v;
+  document.querySelectorAll('.fb-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  const rt=document.getElementById('fbRespTxt'),rp=document.getElementById('fbResp');
+  if(rt)rt.innerHTML=FB_TEXT[v];if(rp)rp.classList.add('show');
+  // stats
+  totalAnswered++;if(v<=1)totalTouch++;
+  localStorage.setItem('sw_total',totalAnswered);localStorage.setItem('sw_touch',totalTouch);
+  updateStats();updateDots(5);updateProgress(100);
+  // heatmap
+  const key='q'+idx;if(!heatmap[key])heatmap[key]=[8,22,15,5];
+  heatmap[key][v]++;localStorage.setItem('sw_heatmap',JSON.stringify(heatmap));
+  renderHeatmap(heatmap[key],v);
+  // journal
+  saveJournal(v);
+  // challenge compare
+  if(window._chFriend)showChCompare(v,window._chFriend);
+  // user type update
+  updateUserType(v);
+  setTimeout(()=>{const r=document.getElementById('actRow');if(r)r.classList.remove('hidden');},700);
+}
+
+// ════════════════════════════════════════════════════════
+//  HEATMAP
+// ════════════════════════════════════════════════════════
+function renderHeatmap(counts,myV){
+  const sec=document.getElementById('hmSec'),bars=document.getElementById('hmBars');
+  if(!sec||!bars)return;sec.classList.add('show');
+  const labels=['理解了','有触动','不舒服','没感觉'];
+  const cls=['b0','b1','b2','b3'];
+  const total=counts.reduce((a,b)=>a+b,0)||1;
+  const maxV=Math.max(...counts);
+  bars.innerHTML=counts.map((c,i)=>{
+    const pct=Math.round(c/total*100);
+    const h=maxV>0?Math.round(c/maxV*36)+4:4;
+    return`<div class="hm-bw"><div class="hm-pct">${pct}%</div><div class="hm-b ${cls[i]}${i===myV?' hi':''}" style="height:${h}px"></div><div class="hm-lbl">${labels[i]}</div></div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════════
+//  USER TYPE DETECTION
+// ════════════════════════════════════════════════════════
+const USER_TYPES=[
+  {name:'深度思考者',tags:['哲学','认知','自我']},
+  {name:'情感敏感型',tags:['情绪','关系','爱']},
+  {name:'高自我要求者',tags:['自我批评','动机','成就']},
+  {name:'关系疗愈者',tags:['关系','沟通','亲密']},
+  {name:'焦虑觉察者',tags:['焦虑','恐惧','当下']},
+];
+function detectUserType(){
+  const seenTags=JSON.parse(localStorage.getItem('sw_tags')||'{}');
+  const d=DATA[idx];
+  d.tags.forEach(t=>{seenTags[t]=(seenTags[t]||0)+1;});
+  localStorage.setItem('sw_tags',JSON.stringify(seenTags));
+  // find dominant type
+  let best=null,bestScore=0;
+  USER_TYPES.forEach(ut=>{
+    const score=ut.tags.reduce((s,t)=>s+(seenTags[t]||0),0);
+    if(score>bestScore){bestScore=score;best=ut;}
+  });
+  if(best&&bestScore>=2){
+    const badge=document.getElementById('utypeBadge'),name=document.getElementById('utypeName');
+    if(badge&&name){badge.style.display='inline-flex';name.textContent=best.name;}
+  }
+}
+function updateUserType(fbV){}
+
+// ════════════════════════════════════════════════════════
+//  STREAK
+// ════════════════════════════════════════════════════════
+function renderStreak(){
+  const bar=document.getElementById('streakBar');if(!bar)return;
+  const days=['一','二','三','四','五','六','七'];
+  bar.innerHTML=days.map((d,i)=>`<div class="streak-day${i<streak?' done':''}${i===streak-1?' today':''}">${d}</div>`).join('');
+}
+
+// ════════════════════════════════════════════════════════
+//  JOURNAL
+// ════════════════════════════════════════════════════════
+function saveJournal(v){
+  const d=DATA[idx];
+  journal.unshift({day:dayNum,date:new Date().toLocaleDateString('zh-CN'),
+    q:d.question.replace(/<[^>]+>/g,''),quote:d.quote.text,author:d.quote.author,
+    tags:d.tags,fb:v,ts:Date.now()});
+  if(journal.length>80)journal=journal.slice(0,80);
+  localStorage.setItem('sw_journal',JSON.stringify(journal));
+}
+
+function renderJournal(){
+  const body=document.getElementById('journalBody');
+  if(!body)return;
+  if(!journal.length){body.innerHTML='<div class="j-empty">还没有记录<br>完成一道题后会出现在这里</div>';return;}
+  const cls=['f3','f1','f2','f0'];const lbl=['理解了自己','有触动','不舒服','没感觉'];
+  body.innerHTML=journal.map(e=>`<div class="j-entry">
+    <div class="je-top"><div class="je-day">Day ${e.day} · ${e.date}</div><div class="je-fb ${cls[e.fb]||'f0'}">${lbl[e.fb]||''}</div></div>
+    <div class="je-q">${e.q}</div>
+    <div class="je-quote">「${e.quote}」— ${e.author}</div>
+    <div class="je-tags">${(e.tags||[]).map(t=>'<span class="je-tag">'+t+'</span>').join('')}</div>
+  </div>`).join('')+`<button class="j-clear" onclick="clearJournal()">清空记录</button>`;
+}
+function clearJournal(){if(!confirm('确定清空？'))return;journal=[];localStorage.removeItem('sw_journal');renderJournal();}
+
+// ════════════════════════════════════════════════════════
+//  SHARE
+// ════════════════════════════════════════════════════════
+function updateSharePanel(d){
+  const q=d.question.replace(/<[^>]+>/g,'').replace(/\n/g,' ');
+  const el=id=>document.getElementById(id);
+  if(el('spQ'))el('spQ').textContent=q;
+  if(el('spQuote'))el('spQuote').textContent='"'+d.quote.text+'"';
+  if(el('spAuthor'))el('spAuthor').textContent='— '+d.quote.author;
+  if(el('spHeal'))el('spHeal').textContent=d.shareHeal||'';
+}
+function setShareStyle(btn,style){
+  shareStyle=style;
+  document.querySelectorAll('.share-opt').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  const p=document.getElementById('sharePreview');
+  if(p){p.className='share-preview'+(style==='1x1'?' sq':'');}
+}
+function copyShareText(){
+  const d=DATA[idx];
+  const txt=`【深问 · 觉察自己】\n\n${d.question.replace(/<[^>]+>/g,'').replace(/\n/g,' ')}\n\n"${d.quote.text}"\n—— ${d.quote.author}\n\n${d.shareHeal||''}\n\nshenwen.app`;
+  navigator.clipboard.writeText(txt).then(()=>{showToast('已复制文字');});
+}
+function downloadCard(){
+  // DOM-to-canvas via html2canvas (CDN) or manual canvas draw
+  const d=DATA[idx];
+  const cw=shareStyle==='1x1'?800:450,ch=shareStyle==='1x1'?800:800;
+  const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+  const ctx=cv.getContext('2d');
+  // BG
+  const grd=ctx.createLinearGradient(0,0,cw,ch);
+  grd.addColorStop(0,'#1a1208');grd.addColorStop(1,'#0d0c10');
+  ctx.fillStyle=grd;ctx.fillRect(0,0,cw,ch);
+  // Top line
+  const tl=ctx.createLinearGradient(0,0,cw,0);
+  tl.addColorStop(0,'transparent');tl.addColorStop(.5,'#c8a45a');tl.addColorStop(1,'transparent');
+  ctx.fillStyle=tl;ctx.fillRect(0,0,cw,1);
+  // Site label
+  ctx.fillStyle='#8a6e38';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.letterSpacing='6px';
+  ctx.fillText('深问 · SHEN WEN',cw/2,50);
+  // Question
+  ctx.fillStyle='#f0ebe0';ctx.font=`300 ${shareStyle==='1x1'?'22':'20'}px serif`;
+  wrapText(ctx,d.question.replace(/<[^>]+>/g,'').replace(/\n/g,' '),cw/2,ch*.28,cw-80,36);
+  // Divider
+  ctx.fillStyle='#8a6e38';ctx.fillRect(cw/2-20,ch*.5-1,40,1);
+  // Quote
+  ctx.fillStyle='rgba(240,235,224,.7)';ctx.font='italic 16px serif';
+  wrapText(ctx,'"'+d.quote.text+'"',cw/2,ch*.55,cw-100,28);
+  // Author
+  ctx.fillStyle='#8a6e38';ctx.font='11px sans-serif';ctx.fillText('— '+d.quote.author,cw/2,ch*.72);
+  // Heal
+  ctx.fillStyle='rgba(90,173,168,.85)';ctx.font='14px serif';
+  wrapText(ctx,d.shareHeal||'',cw/2,ch*.8,cw-100,26);
+  // URL
+  ctx.fillStyle='rgba(240,235,224,.16)';ctx.font='9px sans-serif';ctx.fillText('shenwen.app · 觉察自己',cw/2,ch-24);
+  // Deco
+  ctx.fillStyle='rgba(200,164,90,.05)';ctx.font='80px serif';ctx.fillText('✦',cw-60,ch-40);
+  // Download
+  const a=document.createElement('a');a.download='shenwen-card.png';a.href=cv.toDataURL('image/png');a.click();
+}
+function wrapText(ctx,text,x,y,maxW,lineH){
+  const words=text.split('');let line='',lines=[];
+  for(let i=0;i<words.length;i++){
+    const test=line+words[i];
+    if(ctx.measureText(test).width>maxW){lines.push(line);line=words[i];}
+    else line=test;
+  }
+  lines.push(line);
+  const startY=y-(lines.length-1)*lineH/2;
+  lines.forEach((l,i)=>ctx.fillText(l,x,startY+i*lineH));
+}
+
+// ════════════════════════════════════════════════════════
+//  CHALLENGE
+// ════════════════════════════════════════════════════════
+function buildChallengeUrl(){
+  const url=location.origin+location.pathname+'?q='+idx+(myFb!==null?'&fb='+myFb:'');
+  const el=document.getElementById('chUrl');if(el)el.textContent=url;
+}
+function copyChallengeUrl(){buildChallengeUrl();const url=document.getElementById('chUrl')?.textContent;if(url)navigator.clipboard.writeText(url).then(()=>showToast('链接已复制'));}
+function showChCompare(mine,friend){
+  const cmp=document.getElementById('chCmp');if(!cmp)return;
+  cmp.classList.remove('hidden');
+  const my=document.getElementById('chMy'),fr=document.getElementById('chFriend');
+  if(my)my.textContent=FB_LABELS[mine]||mine;
+  if(fr)fr.textContent=fbLabel(friend);
+}
+
+// ════════════════════════════════════════════════════════
+//  PANELS
+// ════════════════════════════════════════════════════════
+function openPanel(name){
+  if(name==='journal')renderJournal();
+  if(name==='challenge')buildChallengeUrl();
+  document.getElementById(name+'Panel')?.classList.add('show');
+}
+function closePanel(name){document.getElementById(name+'Panel')?.classList.remove('show');}
+['journal','challenge','share'].forEach(n=>{
+  const el=document.getElementById(n+'Panel');
+  if(el)el.addEventListener('click',e=>{if(e.target===el)closePanel(n);});
+});
+
+// ════════════════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════════════════
+function next(){
+  const cw=document.getElementById('cw');
+  cw.style.transition='opacity .38s,transform .38s';cw.style.opacity='0';cw.style.transform='translateY(12px)';
+  setTimeout(()=>{
+    idx=pickNextIdx();usedToday.add(idx);localStorage.setItem('sw_used',JSON.stringify([...usedToday]));
+    dayNum++;localStorage.setItem('sw_day',dayNum);
+    buildCard(idx);renderStreak();
+    cw.style.transition='opacity .55s,transform .55s';cw.style.opacity='1';cw.style.transform='translateY(0)';
+  },360);
+}
+
+// ════════════════════════════════════════════════════════
+//  DOTS / PROGRESS / STATS
+// ════════════════════════════════════════════════════════
+function updateDots(cur){
+  for(let i=0;i<6;i++){
+    const d=document.getElementById('d'+i);if(!d)continue;
+    d.classList.remove('cur','done');
+    if(i<cur)d.classList.add('done');else if(i===cur)d.classList.add('cur');
+  }
+}
+function updateProgress(pct){const f=document.getElementById('pfill');if(f)f.style.width=pct+'%';}
+function updateStats(){
+  const t=document.getElementById('sTotal'),tc=document.getElementById('sTouch'),s=document.getElementById('sStreak');
+  if(t)t.textContent=(totalAnswered+1284).toLocaleString();
+  if(tc)tc.textContent=Math.min(totalAnswered>0?Math.round(totalTouch/totalAnswered*100):72,99)+'%';
+  if(s)s.textContent=streak;
+}
+
+// ════════════════════════════════════════════════════════
+//  AI GENERATE
+// ════════════════════════════════════════════════════════
+async function genAI(){
+  const btn=document.getElementById('aiBtn'),ico=document.getElementById('aiIco');
+  if(!btn||!ico)return;
+  btn.disabled=true;ico.className='spin';ico.textContent='◌';
+  const qtxt=document.getElementById('qtxt');
+  if(qtxt)qtxt.innerHTML='<div style="padding:10px 0"><div class="skel" style="width:80%"></div><div class="skel" style="width:65%"></div><div class="skel" style="width:50%"></div></div>';
+  try{
+    const sys=`你是一个疗愈型心理产品的内容设计师。请严格输出一个JSON对象，不要任何其他文字或markdown。格式：
+{"question":"问题文本（可用<em>标签标注关键词）","quote":{"text":"名言","author":"作者"},"awareness":["觉察问题1","觉察问题2","觉察问题3"],"acceptance":"情绪接纳文案（可用<strong>标签强调）","action":"微行动建议","acceptance_note":"简短补充句","shareHeal":"一句适合朋友圈的疗愈句子","tags":["标签1","标签2","标签3"]}
+要求：问题要真实、有共鸣、不说教；名言优先真实名人；觉察问题引导内省；接纳文案温柔有力；微行动具体可执行；风格简洁有力量。`;
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1200,system:sys,
+        messages:[{role:'user',content:'请生成一组疗愈型深度问题，主题随机，不要重复常见话题。'}]})});
+    const raw=await res.json();
+    const txt=raw.content?.map(c=>c.text||'').join('')||'';
+    const parsed=JSON.parse(txt.replace(/```json|```/g,'').trim());
+    if(!parsed.question||!parsed.quote?.text)throw new Error('invalid');
+    DATA.unshift(parsed);idx=0;
+    usedToday.add(0);localStorage.setItem('sw_used',JSON.stringify([...usedToday]));
+    buildCard(0);startTimer();
+  }catch(e){
+    // fallback random
+    idx=pickNextIdx();buildCard(idx);startTimer();
+    showToast('AI暂不可用，已加载内置题目');
+  }finally{if(btn){btn.disabled=false;}if(ico){ico.className='';ico.textContent='✦';}}
+}
+
+// ════════════════════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════════════════════
+function showToast(msg){
+  const t=document.createElement('div');
+  t.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(19,16,24,.92);border:1px solid rgba(200,164,90,.25);color:rgba(240,235,224,.8);font-size:12px;letter-spacing:.2em;padding:10px 20px;border-radius:16px;z-index:9000;animation:fadeU .3s ease';
+  t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200);
+}
+
+// ════════════════════════════════════════════════════════
+//  PARTICLES
+// ════════════════════════════════════════════════════════
+function initParticles(){
+  const cv=document.getElementById('ptc'),ctx=cv.getContext('2d');
+  const r=()=>{cv.width=innerWidth;cv.height=innerHeight;};r();window.addEventListener('resize',r);
+  const pts=Array.from({length:55},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+    r:Math.random()*1.2+.2,vx:(Math.random()-.5)*.1,vy:-(Math.random()*.26+.04),
+    life:Math.random(),ml:Math.random()*.45+.22}));
+  const draw=()=>{ctx.clearRect(0,0,cv.width,cv.height);
+    pts.forEach(p=>{p.life+=.0016;if(p.life>p.ml){p.x=Math.random()*cv.width;p.y=cv.height+5;p.life=0;}
+      p.x+=p.vx;p.y+=p.vy;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(200,164,90,${Math.sin(p.life/p.ml*Math.PI)*.42})`;ctx.fill();});
+    requestAnimationFrame(draw);};draw();
+}
+
+// ════════════════════════════════════════════════════════
+//  START
+// ════════════════════════════════════════════════════════
+init();
+</script>
+</body>
+</html>
